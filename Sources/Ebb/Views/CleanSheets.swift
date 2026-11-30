@@ -43,7 +43,7 @@ private struct ConfirmCleanView: View {
 
         VStack(alignment: .leading, spacing: 18) {
             HStack(spacing: 14) {
-                SymbolTile(symbol: "wand.and.stars", color: Tide.lagoon, size: 44)
+                SymbolTile(symbol: "trash", size: 44)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Clean \(items.count) \(items.count == 1 ? "item" : "items")").font(.rounded(22, .bold))
                     Text("About \(total.bytes) will be cleared").foregroundStyle(.secondary)
@@ -72,19 +72,21 @@ private struct ConfirmCleanView: View {
 
             if !trashItems.isEmpty {
                 Callout(symbol: "arrow.uturn.backward.circle.fill", color: Tide.kelp,
-                        text: "\(trashItems.count) go to the Trash. You can put them back until you empty it.")
+                        text: trashItems.count == 1 ? "It goes to the Trash. You can put it back until you empty it."
+                            : "\(trashItems.count) go to the Trash. You can put them back until you empty it.")
             }
             if !commands.isEmpty {
                 Callout(symbol: "terminal.fill", color: .orange,
-                        text: "\(commands.count) are cleaned with the tool's own command, which can't be undone.")
+                        text: commands.count == 1 ? "1 is cleaned with the tool's own command, which can't be undone."
+                            : "\(commands.count) are cleaned with the tool's own command, which can't be undone.")
             }
 
             HStack {
                 Spacer()
                 Button("Cancel") { model.dismissCleanFlow() }
-                    .buttonStyle(GlassButtonStyle())
+                    .buttonStyle(GlassButtonStyle(large: true))
                     .keyboardShortcut(.cancelAction)
-                Button { model.confirmClean() } label: { Label("Clean \(total.bytes)", systemImage: "sparkles") }
+                Button { model.confirmClean() } label: { Label("Clean \(total.bytes)", systemImage: "trash") }
                     .buttonStyle(TideButtonStyle())
                     .keyboardShortcut(.defaultAction)
             }
@@ -209,11 +211,11 @@ private struct CelebrationView: View {
                                 Label("Empty Trash Now", systemImage: "trash")
                             }
                         }
-                        .buttonStyle(TideButtonStyle())
+                        .buttonStyle(TideButtonStyle(onDark: true))
                         .disabled(emptying)
                     }
                     Button("Done") { model.dismissCleanFlow() }
-                        .buttonStyle(GlassButtonStyle(onDark: true))
+                        .buttonStyle(GlassButtonStyle(onDark: true, large: true))
                         .keyboardShortcut(.defaultAction)
                 }
                 .padding(.top, 4)

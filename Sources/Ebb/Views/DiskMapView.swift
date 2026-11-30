@@ -36,7 +36,7 @@ struct DiskMapView: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                Text(focus.size.bytes).font(.rounded(22, .bold)).foregroundStyle(Tide.gradient)
+                Text(focus.size.bytes).font(.rounded(22, .bold)).foregroundStyle(Tide.accentText)
             }
             HStack(spacing: 6) {
                 Button { model.mapFocus = focus === root ? nil : (focus.parent === root ? nil : focus.parent) } label: {
@@ -73,12 +73,10 @@ struct TreemapCell {
 }
 
 enum Treemap {
-    /// Sea-glass palette, one colour per top-level block.
+    /// Shades of sea and sand, alternating light and dark so neighbours stay apart; all hold white text.
     static let palette: [Color] = [
-        Color(red: 0.11, green: 0.42, blue: 0.72), Color(red: 0.13, green: 0.62, blue: 0.70),
-        Color(red: 0.27, green: 0.66, blue: 0.52), Color(red: 0.86, green: 0.60, blue: 0.33),
-        Color(red: 0.78, green: 0.39, blue: 0.42), Color(red: 0.47, green: 0.42, blue: 0.75),
-        Color(red: 0.33, green: 0.52, blue: 0.62), Color(red: 0.62, green: 0.55, blue: 0.40),
+        Color(hex: 0x1F5FAF), Color(hex: 0x9A7A43), Color(hex: 0x3A78C4), Color(hex: 0x2B4F7E),
+        Color(hex: 0x4F86C6), Color(hex: 0x7A6440), Color(hex: 0x345F94), Color(hex: 0x5A8FCB),
     ]
 
     private struct Entry {

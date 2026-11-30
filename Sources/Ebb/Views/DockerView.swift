@@ -17,10 +17,7 @@ struct DockerView: View {
         }
         var color: Color {
             switch self {
-            case .images: Tide.ocean
-            case .containers: Tide.lagoon
-            case .volumes: Tide.coral
-            case .buildCache: Tide.sand
+            case .images, .containers, .volumes, .buildCache: Tide.accent
             }
         }
     }
@@ -85,7 +82,7 @@ struct DockerView: View {
 
     private var notRunning: some View {
         VStack(spacing: 16) {
-            SymbolTile(symbol: "ferry.fill", color: Tide.ocean, size: 64)
+            SymbolTile(symbol: "ferry.fill", size: 64)
             Text("Docker Desktop isn't running").font(.rounded(22, .bold))
             Text("Ebb asks Docker itself for sizes, so it needs to be running. Start it and this page fills in automatically.")
                 .foregroundStyle(.secondary)
@@ -138,9 +135,10 @@ struct DockerView: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                Text(selected.reduce(0) { $0 + $1.size }.bytes)
+                let selectedBytes = selected.reduce(0) { $0 + $1.size }
+                Text(selectedBytes.bytes)
                     .font(.rounded(26, .bold))
-                    .foregroundStyle(Tide.gradient)
+                    .foregroundStyle(selectedBytes > 0 ? Tide.accentText : Color.secondary)
                 Button { model.requestClean(selected) } label: { Label("Remove…", systemImage: "trash") }
                     .buttonStyle(TideButtonStyle())
                     .disabled(selected.isEmpty || model.cleaner.isWorking)

@@ -168,6 +168,15 @@ final class AppModel {
 
     func clean(_ items: [JunkItem]) async -> Cleaner.Report {
         let report = await cleaner.clean(items)
+        // Take finished items off the lists now; the rescan below takes a while to confirm it.
+        dropItems(Set(items.filter { item in
+            switch item.action {
+            case .trash(let targets): targets.allSatisfy { !Scanner.exists($0.path) }
+            case .launchAgent(let target): !Scanner.exists(target.path)
+            case .command(let command): report.commands.contains { $0.command == command && $0.succeeded }
+            case .emptyTrash: report.emptiedTrash
+            }
+        }.map(\.id)))
         selection.subtract(items.map(\.id))
         docker.selection.subtract(items.map(\.id))
         if items.contains(where: { $0.id.hasPrefix("docker") }) {
@@ -206,12 +215,17 @@ final class AppModel {
         disk = DiskInfo.current()
         if error == nil {
             // The Trash row from the last scan is gone now; don't offer to empty it again.
-            selection.remove("trash")
-            groups = groups.map { group in
-                JunkGroup(id: group.id, title: group.title, symbol: group.symbol, items: group.items.filter { $0.id != "trash" })
-            }.filter { !$0.items.isEmpty }
+            dropItems(["trash"])
         }
         return error
+    }
+
+    private func dropItems(_ ids: Set<String>) {
+        guard !ids.isEmpty else { return }
+        selection.subtract(ids)
+        groups = groups.map { group in
+            JunkGroup(id: group.id, title: group.title, symbol: group.symbol, items: group.items.filter { !ids.contains($0.id) })
+        }.filter { !$0.items.isEmpty }
     }
 
     func reveal(_ path: String) {

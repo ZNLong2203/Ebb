@@ -102,11 +102,11 @@ struct AppsView: View {
         let apps = model.apps
         let unused = apps.unusedApps
         return HStack(spacing: 12) {
-            SummaryTile(symbol: "square.grid.2x2.fill", color: Tide.lavender, title: "Apps",
+            SummaryTile(symbol: "square.grid.2x2.fill", color: Tide.accent, title: "Apps",
                         value: "\(apps.apps.count)", caption: apps.apps.reduce(0) { $0 + $1.totalSize }.bytes + " in total")
-            SummaryTile(symbol: "moon.zzz.fill", color: .orange, title: "Not opened in 90 days",
+            SummaryTile(symbol: "moon.zzz.fill", color: Tide.accent, title: "Not opened in 90 days",
                         value: "\(unused.count)", caption: unused.reduce(0) { $0 + $1.totalSize }.bytes + " you could reclaim")
-            SummaryTile(symbol: "puzzlepiece.extension.fill", color: Tide.coral, title: "Leftovers from deleted apps",
+            SummaryTile(symbol: "puzzlepiece.extension.fill", color: Tide.accent, title: "Leftovers from deleted apps",
                         value: apps.orphans.reduce(0) { $0 + $1.size }.bytes, caption: "\(apps.orphans.count) apps already gone")
         }
     }
@@ -116,7 +116,7 @@ struct AppsView: View {
         let selected = apps.orphanItems()
         return VStack(alignment: .leading, spacing: 10) {
             HStack {
-                SymbolTile(symbol: "puzzlepiece.extension.fill", color: Tide.coral, size: 34)
+                SymbolTile(symbol: "puzzlepiece.extension.fill", size: 34)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Leftovers from deleted apps").font(.headline)
                     Text("Data in ~/Library named after apps that are no longer installed and untouched for 30+ days.")

@@ -87,7 +87,7 @@ struct WelcomeView: View {
                     Button { model.scan(root: NSHomeDirectory()) } label: {
                         Label("Scan Home", systemImage: "water.waves")
                     }
-                    .buttonStyle(TideButtonStyle())
+                    .buttonStyle(TideButtonStyle(onDark: true))
                     .keyboardShortcut(.defaultAction)
                     Button("or choose a folder…") { model.chooseFolder() }
                         .buttonStyle(.plain)
@@ -113,7 +113,7 @@ private struct StepRow<Trailing: View>: View {
     var body: some View {
         HStack(alignment: .center, spacing: 14) {
             ZStack {
-                Circle().fill(done ? AnyShapeStyle(Tide.kelp) : AnyShapeStyle(Tide.gradient))
+                Circle().fill(done ? AnyShapeStyle(Tide.kelp) : AnyShapeStyle(Tide.accent))
                 if done {
                     Image(systemName: "checkmark").font(.system(size: 14, weight: .bold))
                 } else {
@@ -202,21 +202,21 @@ private struct MainView: View {
     var body: some View {
         NavigationSplitView {
             List(selection: $model.section) {
-                SidebarItem(section: .overview, title: "Overview", symbol: "sparkles", color: Tide.ocean, badge: nil)
-                SidebarItem(section: .junk, title: "Developer Junk", symbol: "wand.and.stars", color: Tide.lagoon,
+                SidebarItem(section: .overview, title: "Overview", symbol: "gauge.with.needle", badge: nil)
+                SidebarItem(section: .junk, title: "Developer Junk", symbol: "shippingbox",
                             badge: model.allItems.reduce(0) { $0 + $1.size }.bytes)
                 if model.dockerInstalled {
-                    SidebarItem(section: .docker, title: "Docker", symbol: "ferry.fill", color: Tide.ocean,
+                    SidebarItem(section: .docker, title: "Docker", symbol: "ferry",
                                 badge: model.docker.snapshot.map { ($0.imagesSize + $0.containersSize + $0.volumesSize + $0.buildCacheSize).bytes })
                 }
-                SidebarItem(section: .apps, title: "Applications", symbol: "square.grid.2x2.fill", color: Tide.lavender,
+                SidebarItem(section: .apps, title: "Applications", symbol: "square.grid.2x2",
                             badge: model.apps.apps.isEmpty ? nil : "\(model.apps.apps.count)")
-                SidebarItem(section: .duplicates, title: "Duplicates", symbol: "doc.on.doc.fill", color: Color(red: 0.80, green: 0.62, blue: 0.30),
+                SidebarItem(section: .duplicates, title: "Duplicates", symbol: "doc.on.doc",
                             badge: model.duplicates.groups.isEmpty ? nil : model.duplicates.groups.reduce(0) { $0 + $1.reclaimable }.bytes)
-                SidebarItem(section: .largeFiles, title: "Large Files", symbol: "doc.text.magnifyingglass", color: Tide.coral,
+                SidebarItem(section: .largeFiles, title: "Large Files", symbol: "doc.text.magnifyingglass",
                             badge: "\(model.result?.largeFiles.count ?? 0)")
-                SidebarItem(section: .diskMap, title: "Disk Map", symbol: "square.grid.3x3.square", color: Tide.ocean, badge: nil)
-                SidebarItem(section: .system, title: "Startup & Maintenance", symbol: "gearshape.2.fill", color: Tide.slate,
+                SidebarItem(section: .diskMap, title: "Disk Map", symbol: "square.grid.3x3.square", badge: nil)
+                SidebarItem(section: .system, title: "Startup & Maintenance", symbol: "gearshape.2",
                             badge: { let broken = model.system.items.filter(\.isBroken).count; return broken > 0 ? "\(broken) broken" : nil }())
             }
             .listStyle(.sidebar)
@@ -288,13 +288,15 @@ private struct SidebarItem: View {
     let section: AppModel.Section
     let title: String
     let symbol: String
-    let color: Color
     let badge: String?
 
     var body: some View {
         NavigationLink(value: section) {
             HStack(spacing: 10) {
-                SymbolTile(symbol: symbol, color: color, size: 24)
+                Image(systemName: symbol)
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(Tide.accentText)
+                    .frame(width: 20)
                 Text(title)
                 Spacer()
                 if let badge {

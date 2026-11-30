@@ -26,7 +26,7 @@ struct SystemView: View {
                 VStack(alignment: .leading, spacing: 22) {
                     backgroundItems
                     VStack(alignment: .leading, spacing: 12) {
-                        Label("Maintenance", systemImage: "wrench.and.screwdriver.fill").font(.headline).foregroundStyle(Tide.ocean)
+                        Label("Maintenance", systemImage: "wrench.and.screwdriver.fill").font(.headline).foregroundStyle(Tide.accentText)
                         LazyVGrid(columns: [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)], spacing: 14) {
                             ForEach(MaintenanceTask.all) { task in
                                 MaintenanceCard(task: task, system: system)
@@ -62,7 +62,7 @@ struct SystemView: View {
         let fixable = system.items.filter { $0.isBroken && $0.isRemovable }
         return VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Label("Background items", systemImage: "power.circle.fill").font(.headline).foregroundStyle(Tide.ocean)
+                Label("Background items", systemImage: "power.circle.fill").font(.headline).foregroundStyle(Tide.accentText)
                 Spacer()
                 if !fixable.isEmpty {
                     FilterChip(title: "Select \(fixable.count) broken", symbol: "bandage", tint: Tide.coral, isOn: false) {
@@ -102,7 +102,7 @@ private struct BackgroundItemRow: View {
                 Image(systemName: "lock.fill").foregroundStyle(.tertiary).frame(width: 20)
                     .help("Installed for all users; removing it needs an administrator. Use Show in Finder.")
             }
-            SymbolTile(symbol: item.isBroken ? "bandage.fill" : "power", color: item.isBroken ? Tide.coral : Tide.lavender, size: 28)
+            SymbolTile(symbol: item.isBroken ? "bandage.fill" : "power", color: item.isBroken ? Tide.coral : Tide.accent, size: 28)
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.owner.map { "\($0) · \(item.label)" } ?? item.label).lineLimit(1).truncationMode(.middle)
                 Text(item.program ?? "(launched from its app)")
@@ -139,7 +139,7 @@ private struct MaintenanceCard: View {
         let result = system.results[task.id]
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
-                SymbolTile(symbol: task.symbol, color: Tide.ocean, size: 32)
+                SymbolTile(symbol: task.symbol, size: 32)
                 Text(task.title).font(.headline).fixedSize(horizontal: false, vertical: true)
             }
             Text(task.detail).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)

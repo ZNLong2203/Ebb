@@ -80,6 +80,20 @@ struct LargeFilesView: View {
         }
     }
 
+    @ViewBuilder private var sizeFilters: some View {
+        Text("Size").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+        ForEach([Int64(100_000_000), 500_000_000, 1_000_000_000, 5_000_000_000], id: \.self) { size in
+            FilterChip(title: "≥ \(size.bytes)", isOn: minSize == size) { minSize = size }
+        }
+    }
+
+    @ViewBuilder private var ageFilters: some View {
+        Text("Untouched").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+        ForEach(Age.allCases) { option in
+            FilterChip(title: option.label, isOn: age == option) { age = option }
+        }
+    }
+
     private func header(count: Int, total: Int64) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
@@ -95,15 +109,16 @@ struct LargeFilesView: View {
                 .pickerStyle(.menu)
                 .fixedSize()
             }
-            HStack(spacing: 8) {
-                Text("Size").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                ForEach([Int64(100_000_000), 500_000_000, 1_000_000_000, 5_000_000_000], id: \.self) { size in
-                    FilterChip(title: "≥ \(size.bytes)", isOn: minSize == size) { minSize = size }
+            // One row when it fits; in a narrow window the two filters stack instead of squeezing chips.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) {
+                    sizeFilters
+                    Divider().frame(height: 18).padding(.horizontal, 6)
+                    ageFilters
                 }
-                Divider().frame(height: 18).padding(.horizontal, 6)
-                Text("Untouched").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                ForEach(Age.allCases) { option in
-                    FilterChip(title: option.label, tint: Tide.coral, isOn: age == option) { age = option }
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 8) { sizeFilters }
+                    HStack(spacing: 8) { ageFilters }
                 }
             }
         }
@@ -123,7 +138,7 @@ struct LargeFilesView: View {
             }
             Spacer()
             if !selectedFiles.isEmpty {
-                Text(selectedFiles.reduce(0) { $0 + $1.size }.bytes).font(.rounded(22, .bold)).foregroundStyle(Tide.gradient)
+                Text(selectedFiles.reduce(0) { $0 + $1.size }.bytes).font(.rounded(22, .bold)).foregroundStyle(Tide.accentText)
             }
             Button { confirmTrash = true } label: { Label("Move to Trash…", systemImage: "trash") }
                 .buttonStyle(TideButtonStyle())
@@ -173,7 +188,7 @@ private struct LargeFileRow: View {
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
                         Capsule().fill(.quaternary.opacity(0.5))
-                        Capsule().fill(Tide.gradient).frame(width: max(4, geo.size.width * fraction))
+                        Capsule().fill(Tide.accent).frame(width: max(4, geo.size.width * fraction))
                     }
                 }
                 .frame(width: 90, height: 5)
@@ -191,7 +206,7 @@ private struct LargeFileRow: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
         .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
-            .fill(isSelected ? Tide.lagoon.opacity(0.12) : (hovering ? Color.secondary.opacity(0.07) : .clear)))
+            .fill(isSelected ? Tide.accent.opacity(0.12) : (hovering ? Color.secondary.opacity(0.07) : .clear)))
         .contentShape(Rectangle())
         .onTapGesture { if protection == nil { isSelected.toggle() } }
         .onHover { hovering = $0 }

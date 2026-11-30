@@ -15,7 +15,7 @@ struct DuplicatesView: View {
                 VStack(spacing: 14) {
                     ProgressView(value: total > 0 ? Double(done) / Double(total) : 0)
                         .progressViewStyle(.linear)
-                        .tint(Tide.lagoon)
+                        .tint(Tide.accent)
                         .frame(width: 340)
                     Text(total > 0 ? "Comparing \(done) of \(total) same-size files…" : "Grouping files by size…")
                         .foregroundStyle(.secondary)
@@ -59,7 +59,7 @@ struct DuplicatesView: View {
     private var start: some View {
         let count = model.result?.duplicateCandidates.count ?? 0
         return VStack(spacing: 16) {
-            SymbolTile(symbol: "doc.on.doc.fill", color: Tide.sand, size: 64)
+            SymbolTile(symbol: "doc.on.doc.fill", size: 64)
             Text("Find duplicate files").font(.rounded(22, .bold))
             Text("Ebb compares \(count.formatted()) files of 1 MB or more in \(model.scanRootDisplay): first by size, then by content. App data, build folders and app bundles are left out, because removing a \"duplicate\" there can break things.")
                 .foregroundStyle(.secondary)
@@ -81,15 +81,15 @@ struct DuplicatesView: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 14) {
                     HStack(spacing: 12) {
-                        SummaryTile(symbol: "doc.on.doc.fill", color: Tide.sand, title: "Duplicate sets",
+                        SummaryTile(symbol: "doc.on.doc.fill", color: Tide.accent, title: "Duplicate sets",
                                     value: "\(groups.count)", caption: "\(groups.reduce(0) { $0 + $1.files.count }) files")
-                        SummaryTile(symbol: "arrow.down.circle.fill", color: Tide.kelp, title: "You can free",
+                        SummaryTile(symbol: "arrow.down.circle.fill", color: Tide.accent, title: "You can free",
                                     value: groups.reduce(0) { $0 + $1.reclaimable }.bytes, caption: "keeping one copy of each")
-                        SummaryTile(symbol: "link", color: Tide.lavender, title: "Already shared (clones)",
+                        SummaryTile(symbol: "link", color: Tide.accent, title: "Already shared (clones)",
                                     value: "\(groups.filter(\.isAllClones).count)", caption: "deleting these frees nothing")
                     }
                     HStack {
-                        FilterChip(title: "Keep oldest, select the rest", symbol: "wand.and.stars", isOn: false) { duplicates.selectSuggested() }
+                        FilterChip(title: "Keep oldest, select the rest", symbol: "checklist", isOn: false) { duplicates.selectSuggested() }
                         FilterChip(title: "Clear selection", isOn: false) { duplicates.selection = [] }
                         Spacer()
                     }
@@ -107,7 +107,8 @@ struct DuplicatesView: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                Text(items.reduce(0) { $0 + $1.size }.bytes).font(.rounded(26, .bold)).foregroundStyle(Tide.gradient)
+                Text(items.reduce(0) { $0 + $1.size }.bytes).font(.rounded(26, .bold))
+                    .foregroundStyle(items.isEmpty ? Color.secondary : Tide.accentText)
                 Button { model.requestClean(items) } label: { Label("Move to Trash…", systemImage: "trash") }
                     .buttonStyle(TideButtonStyle())
                     .disabled(items.isEmpty || model.cleaner.isWorking)
@@ -143,7 +144,7 @@ private struct DuplicateGroupCard: View {
                 }
                 Spacer()
                 if group.isAllClones {
-                    Label("Clones share storage", systemImage: "link").font(.caption.weight(.semibold)).foregroundStyle(Tide.lavender)
+                    Label("Clones share storage", systemImage: "link").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 } else {
                     Text("frees \(group.reclaimable.bytes)").font(.callout.weight(.semibold)).foregroundStyle(Tide.kelp)
                 }

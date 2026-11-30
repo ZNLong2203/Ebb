@@ -98,10 +98,10 @@ struct JunkView: View {
             Spacer()
             Text(model.selectedBytes.bytes)
                 .font(.rounded(26, .bold))
-                .foregroundStyle(Tide.gradient)
+                .foregroundStyle(model.selectedBytes > 0 ? Tide.accentText : Color.secondary)
                 .contentTransition(.numericText())
                 .animation(.spring(response: 0.3), value: model.selectedBytes)
-            Button { model.requestClean(model.selectedItems) } label: { Label("Clean…", systemImage: "sparkles") }
+            Button { model.requestClean(model.selectedItems) } label: { Label("Clean…", systemImage: "trash") }
                 .buttonStyle(TideButtonStyle())
                 .disabled(model.selection.isEmpty || model.isScanning || model.cleaner.isWorking)
         }
@@ -246,7 +246,7 @@ private struct JunkRow: View {
                             Button { model.reveal(path) } label: { Label("Show in Finder", systemImage: "folder") }
                                 .buttonStyle(GlassButtonStyle())
                         }
-                        Button { model.requestClean([item]) } label: { Label("Clean This", systemImage: "sparkles") }
+                        Button { model.requestClean([item]) } label: { Label("Clean This", systemImage: "trash") }
                             .buttonStyle(TideButtonStyle(compact: true))
                             .disabled(model.isScanning || model.cleaner.isWorking)
                     }

@@ -1,95 +1,119 @@
 import SwiftUI
 
-/// Ebb's palette: from deep water to the sand the tide leaves behind.
+/// Ebb's palette, taken from a shoreline: deep water for what's used, shallow water for what
+/// can go, sand for free space. One blue accent; coral and kelp only for warnings and success.
 enum Tide {
-    static let abyss = Color(red: 0.03, green: 0.13, blue: 0.32)
-    static let deep = Color(red: 0.05, green: 0.24, blue: 0.52)
-    static let ocean = Color(red: 0.07, green: 0.40, blue: 0.76)
-    static let lagoon = Color(red: 0.12, green: 0.70, blue: 0.78)
-    static let foam = Color(red: 0.44, green: 0.88, blue: 0.85)
-    static let sand = Color(red: 0.95, green: 0.79, blue: 0.53)
-    static let coral = Color(red: 0.95, green: 0.47, blue: 0.36)
-    static let kelp = Color(red: 0.25, green: 0.70, blue: 0.50)
-    static let lavender = Color(red: 0.55, green: 0.49, blue: 0.94)
-    static let slate = Color(red: 0.40, green: 0.46, blue: 0.55)
+    static let abyss = Color(hex: 0x0B1B33)
+    static let deep = Color(hex: 0x142F52)
+    static let ocean = Color(hex: 0x1F6FD1)
+    static let lagoon = Color(hex: 0x3D7FD0)
+    static let foam = Color(hex: 0x9CC3EE)
+    static let sand = Color(hex: 0xE3C995)
+    static let coral = Color(hex: 0xE0614A)
+    static let kelp = Color(hex: 0x3E9C6E)
+    static let lavender = Color(hex: 0x6C8FC4)
+    static let slate = Color(hex: 0x6B7785)
 
-    static let gradient = LinearGradient(colors: [ocean, lagoon], startPoint: .leading, endPoint: .trailing)
-    static let seaBackground = LinearGradient(colors: [abyss, deep, ocean], startPoint: .top, endPoint: .bottom)
+    /// The one accent: fills of primary buttons, checks and selected chips.
+    static let accent = ocean
+    /// The accent as text, lighter at night so it stays readable.
+    static let accentText = Color(light: 0x1F6FD1, dark: 0x79AEEE)
 
-    /// One colour per junk group, shared by the donut, group cards and badges.
+    // The shoreline that draws the disk.
+    static let deepWater = deep
+    static let shallowWater = lagoon
+    static let wetSand = Color(hex: 0xC9A86B)
+    static let sandInk = Color(hex: 0x3B2F17)
+
+    /// Sky to sea behind the welcome and celebration scenes.
+    static let seaBackground = LinearGradient(colors: [abyss, deep, Color(hex: 0x1D4F8C)], startPoint: .top, endPoint: .bottom)
+
+    /// One shade of the sea per junk group, shared by group cards and badges.
     static func color(forGroup id: String) -> Color {
         switch id {
-        case "packages": lagoon
-        case "projects": kelp
-        case "editors": coral
-        case "docker": ocean
+        case "packages": ocean
+        case "projects": lagoon
+        case "editors": Color(hex: 0x5A8FCB)
+        case "docker": Color(hex: 0x2C5A94)
         case "xcode": lavender
-        case "caches": sand
+        case "caches": wetSand
         default: slate
         }
     }
 }
 
-extension Int64 {
-    var bytes: String { ByteCountFormatter.string(fromByteCount: self, countStyle: .file) }
+extension Color {
+    init(hex: UInt32) {
+        self.init(red: Double(hex >> 16 & 0xFF) / 255, green: Double(hex >> 8 & 0xFF) / 255, blue: Double(hex & 0xFF) / 255)
+    }
+
+    /// A colour that follows the system appearance.
+    init(light: UInt32, dark: UInt32) {
+        self.init(nsColor: NSColor(name: nil) { appearance in
+            let isDark = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+            return NSColor(Color(hex: isDark ? dark : light))
+        })
+    }
 }
 
-/// Big rounded numbers read friendlier than the default SF digits.
+extension Int64 {
+    /// "0 bytes" rather than "Zero KB", which reads like a headline.
+    var bytes: String {
+        let formatter = ByteCountFormatter()
+        formatter.countStyle = .file
+        formatter.allowsNonnumericFormatting = false
+        return formatter.string(fromByteCount: self)
+    }
+}
+
+/// Display text: plain SF at a fixed size. (Named for the rounded face it once used.)
 extension Font {
     static func rounded(_ size: CGFloat, _ weight: Font.Weight = .semibold) -> Font {
-        .system(size: size, weight: weight, design: .rounded)
+        .system(size: size, weight: weight)
     }
 }
 
 // MARK: - Buttons
 
-/// The primary call to action: an ocean-gradient capsule that glows a little on hover.
+/// The primary call to action: a solid accent button. On the sea scenes it turns to sand.
 struct TideButtonStyle: ButtonStyle {
     var compact = false
+    var onDark = false
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
-        TideButtonBody(configuration: configuration, compact: compact, isEnabled: isEnabled)
-    }
-
-    private struct TideButtonBody: View {
-        let configuration: ButtonStyleConfiguration
-        let compact: Bool
-        let isEnabled: Bool
-        @ViewState private var hovering = false
-
-        var body: some View {
-            configuration.label
-                .font(compact ? .callout.weight(.semibold) : .rounded(15))
-                .foregroundStyle(.white)
-                .padding(.horizontal, compact ? 14 : 22)
-                .padding(.vertical, compact ? 7 : 11)
-                .background(
-                    Capsule().fill(isEnabled ? AnyShapeStyle(Tide.gradient) : AnyShapeStyle(Color.gray.opacity(0.45)))
-                )
-                .overlay(Capsule().strokeBorder(.white.opacity(hovering ? 0.35 : 0.15)))
-                .shadow(color: Tide.lagoon.opacity(isEnabled && hovering ? 0.55 : 0.25), radius: hovering ? 14 : 8, y: 4)
-                .scaleEffect(configuration.isPressed ? 0.97 : 1)
-                .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
-                .animation(.easeOut(duration: 0.15), value: hovering)
-                .onHover { hovering = $0 }
-        }
+        let fill = onDark ? Tide.sand : Tide.accent
+        configuration.label
+            .font(compact ? .callout.weight(.semibold) : .system(size: 15, weight: .semibold))
+            .foregroundStyle(onDark ? Tide.sandInk : .white)
+            .padding(.horizontal, compact ? 14 : 20)
+            .padding(.vertical, compact ? 7 : 11)
+            .frame(minHeight: compact ? 30 : 44)
+            .background(RoundedRectangle(cornerRadius: compact ? 8 : 10, style: .continuous)
+                .fill(isEnabled ? fill.opacity(configuration.isPressed ? 0.8 : 1) : Color.gray.opacity(0.4)))
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }
 
-/// Quiet secondary button: translucent capsule.
+/// Quiet secondary button: an outlined rectangle. Its default size matches a compact primary
+/// button; `large` matches a full-size one, for when the two sit side by side.
 struct GlassButtonStyle: ButtonStyle {
     var onDark = false
+    var large = false
 
     func makeBody(configuration: Configuration) -> some View {
+        let shape = RoundedRectangle(cornerRadius: large ? 10 : 8, style: .continuous)
         configuration.label
-            .font(.callout.weight(.medium))
+            .font(large ? .system(size: 15, weight: .medium) : .callout.weight(.medium))
             .foregroundStyle(onDark ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
-            .padding(.horizontal, 14)
-            .padding(.vertical, 7)
-            .background(Capsule().fill(onDark ? AnyShapeStyle(.white.opacity(configuration.isPressed ? 0.25 : 0.14))
-                                              : AnyShapeStyle(.quaternary.opacity(configuration.isPressed ? 1 : 0.7))))
-            .overlay(Capsule().strokeBorder(onDark ? .white.opacity(0.2) : .clear))
+            .padding(.horizontal, large ? 20 : 14)
+            .padding(.vertical, large ? 11 : 7)
+            .frame(minHeight: large ? 44 : 30)
+            .background(shape.fill(onDark ? AnyShapeStyle(.white.opacity(configuration.isPressed ? 0.2 : 0.1))
+                                          : AnyShapeStyle(.quaternary.opacity(configuration.isPressed ? 0.9 : 0.5))))
+            // Drawn inside the bounds so the outline doesn't make it taller than a filled button.
+            .overlay(shape.strokeBorder(onDark ? AnyShapeStyle(.white.opacity(0.25)) : AnyShapeStyle(.separator)))
     }
 }
 
@@ -106,34 +130,27 @@ struct Card<Content: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.background.secondary))
             .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.separator.opacity(0.5)))
-            .shadow(color: .black.opacity(0.06), radius: 8, y: 3)
     }
 }
 
-/// Faint tide wash behind the detail views, so the app doesn't feel like a plain grey form.
+/// Plain window background behind the detail views.
 struct TideBackdrop: View {
     var body: some View {
-        ZStack {
-            Rectangle().fill(.background)
-            RadialGradient(colors: [Tide.lagoon.opacity(0.10), .clear], center: .topTrailing, startRadius: 20, endRadius: 520)
-            RadialGradient(colors: [Tide.sand.opacity(0.08), .clear], center: .bottomLeading, startRadius: 20, endRadius: 480)
-        }
-        .ignoresSafeArea()
+        Rectangle().fill(.background).ignoresSafeArea()
     }
 }
 
-/// A gradient tile holding an SF Symbol, used as the icon for groups and tools.
+/// A flat tinted tile holding an SF Symbol, used as the icon for groups and tools.
 struct SymbolTile: View {
     let symbol: String
-    let color: Color
+    var color: Color = Tide.accent
     var size: CGFloat = 32
 
     var body: some View {
-        RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
-            .fill(LinearGradient(colors: [color.opacity(0.95), color.opacity(0.7)], startPoint: .topLeading, endPoint: .bottomTrailing))
+        RoundedRectangle(cornerRadius: size * 0.26, style: .continuous)
+            .fill(color.opacity(0.14))
             .frame(width: size, height: size)
-            .overlay(Image(systemName: symbol).font(.system(size: size * 0.48, weight: .semibold)).foregroundStyle(.white))
-            .shadow(color: color.opacity(0.3), radius: 3, y: 1)
+            .overlay(Image(systemName: symbol).font(.system(size: size * 0.46, weight: .semibold)).foregroundStyle(color))
     }
 }
 
@@ -141,7 +158,7 @@ struct SymbolTile: View {
 struct FilterChip: View {
     let title: String
     var symbol: String?
-    var tint: Color = Tide.ocean
+    var tint: Color = Tide.accent
     let isOn: Bool
     let action: () -> Void
 
@@ -151,6 +168,8 @@ struct FilterChip: View {
                 if let symbol { Image(systemName: symbol) }
                 Text(title)
             }
+            .lineLimit(1)
+            .fixedSize()
             .font(.callout.weight(.medium))
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
@@ -173,7 +192,7 @@ struct RoundCheck: View {
             ZStack {
                 Circle().strokeBorder(isOn || mixed ? Color.clear : Color.secondary.opacity(0.5), lineWidth: 1.5)
                 if isOn || mixed {
-                    Circle().fill(Tide.gradient)
+                    Circle().fill(Tide.accent)
                     Image(systemName: mixed ? "minus" : "checkmark")
                         .font(.system(size: 10, weight: .bold))
                         .foregroundStyle(.white)

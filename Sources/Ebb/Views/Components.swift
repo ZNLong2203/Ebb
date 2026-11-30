@@ -60,7 +60,7 @@ enum IconCache {
     }
 }
 
-/// The real app icon when the item belongs to an app, otherwise a tinted symbol for the tool.
+/// The real app icon when the item belongs to an app, otherwise a symbol for the tool in the accent colour.
 struct JunkIcon: View {
     let item: JunkItem
     let artifactKind: ProjectArtifact.Kind?
@@ -73,8 +73,7 @@ struct JunkIcon: View {
                 .frame(width: size + 4, height: size + 4)
                 .padding(-2)
         } else {
-            let look = Self.look(for: item, kind: artifactKind)
-            SymbolTile(symbol: look.symbol, color: look.color, size: size)
+            SymbolTile(symbol: Self.symbol(for: item, kind: artifactKind), size: size)
         }
     }
 
@@ -97,49 +96,49 @@ struct JunkIcon: View {
         return nil
     }
 
-    private static func look(for item: JunkItem, kind: ProjectArtifact.Kind?) -> (symbol: String, color: Color) {
+    private static func symbol(for item: JunkItem, kind: ProjectArtifact.Kind?) -> String {
         if let kind {
             switch kind {
-            case .nodeModules: return ("shippingbox.fill", Tide.kelp)
-            case .rustTarget: return ("gearshape.2.fill", .orange)
-            case .swiftBuild: return ("swift", .orange)
-            case .cocoaPods: return ("circle.hexagongrid.fill", Tide.coral)
-            case .pythonVenv: return ("cube.fill", Tide.ocean)
-            case .nextCache: return ("n.square.fill", Tide.slate)
-            case .gradleProject: return ("gearshape.fill", Tide.lagoon)
+            case .nodeModules: return "shippingbox.fill"
+            case .rustTarget: return "gearshape.2.fill"
+            case .swiftBuild: return "swift"
+            case .cocoaPods: return "circle.hexagongrid.fill"
+            case .pythonVenv: return "cube.fill"
+            case .nextCache: return "n.square.fill"
+            case .gradleProject: return "gearshape.fill"
             }
         }
         let id = item.id.split(separator: ":").first.map(String.init) ?? item.id
         switch id {
-        case "npm": return ("shippingbox.fill", Color(red: 0.80, green: 0.22, blue: 0.22))
-        case "yarn": return ("shippingbox.fill", Color(red: 0.17, green: 0.53, blue: 0.75))
-        case "pnpm": return ("shippingbox.fill", .orange)
-        case "bun": return ("takeoutbag.and.cup.and.straw.fill", Color(red: 0.75, green: 0.62, blue: 0.48))
-        case "pip": return ("cube.fill", Color(red: 0.22, green: 0.46, blue: 0.69))
-        case "uv": return ("bolt.fill", Tide.lavender)
-        case "conda": return ("leaf.fill", Tide.kelp)
-        case "homebrew": return ("mug.fill", .orange)
-        case "gradle": return ("gearshape.fill", Tide.lagoon)
-        case "cargo": return ("shippingbox.circle.fill", .orange)
-        case "cocoapods": return ("circle.hexagongrid.fill", Tide.coral)
-        case "huggingface": return ("face.smiling.inverse", Color(red: 0.95, green: 0.72, blue: 0.15))
-        case "go": return ("hare.fill", Tide.lagoon)
-        case "docker": return ("ferry.fill", Tide.ocean)
-        case "docker-image": return ("square.stack.3d.up.fill", Tide.ocean)
-        case "docker-container": return ("shippingbox.fill", Tide.lagoon)
-        case "docker-volume": return ("cylinder.split.1x2.fill", Tide.coral)
-        case "docker-buildcache": return ("hammer.fill", Tide.sand)
-        case "orphan": return ("puzzlepiece.extension.fill", Tide.coral)
-        case "agent": return ("power", Tide.lavender)
-        case "deriveddata": return ("hammer.fill", Tide.ocean)
-        case "simcaches", "simulators": return ("iphone", Tide.lavender)
-        case "devicesupport": return ("cable.connector", Tide.lavender)
-        case "archives": return ("archivebox.fill", Tide.slate)
-        case "jetbrains": return ("hammer.circle.fill", Color(red: 0.55, green: 0.30, blue: 0.85))
-        case "logs": return ("doc.text.fill", Tide.slate)
-        case "iosbackups": return ("iphone.and.arrow.forward", Tide.coral)
-        case "trash": return ("trash.fill", Tide.slate)
-        default: return ("internaldrive.fill", Tide.sand)
+        case "npm": return "shippingbox.fill"
+        case "yarn": return "shippingbox.fill"
+        case "pnpm": return "shippingbox.fill"
+        case "bun": return "takeoutbag.and.cup.and.straw.fill"
+        case "pip": return "cube.fill"
+        case "uv": return "bolt.fill"
+        case "conda": return "leaf.fill"
+        case "homebrew": return "mug.fill"
+        case "gradle": return "gearshape.fill"
+        case "cargo": return "shippingbox.circle.fill"
+        case "cocoapods": return "circle.hexagongrid.fill"
+        case "huggingface": return "face.smiling.inverse"
+        case "go": return "hare.fill"
+        case "docker": return "ferry.fill"
+        case "docker-image": return "square.stack.3d.up.fill"
+        case "docker-container": return "shippingbox.fill"
+        case "docker-volume": return "cylinder.split.1x2.fill"
+        case "docker-buildcache": return "hammer.fill"
+        case "orphan": return "puzzlepiece.extension.fill"
+        case "agent": return "power"
+        case "deriveddata": return "hammer.fill"
+        case "simcaches", "simulators": return "iphone"
+        case "devicesupport": return "cable.connector"
+        case "archives": return "archivebox.fill"
+        case "jetbrains": return "hammer.circle.fill"
+        case "logs": return "doc.text.fill"
+        case "iosbackups": return "iphone.and.arrow.forward"
+        case "trash": return "trash.fill"
+        default: return "internaldrive.fill"
         }
     }
 }
@@ -153,16 +152,17 @@ struct DiskMiniGauge: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Image(systemName: "internaldrive.fill").foregroundStyle(Tide.lagoon)
+                Image(systemName: "internaldrive").foregroundStyle(Tide.accentText)
                 Text("Macintosh HD").font(.caption.weight(.semibold))
                 Spacer()
                 Text("\(disk.free.bytes) free").font(.caption).foregroundStyle(.secondary).monospacedDigit()
             }
             GeometryReader { geo in
+                // The same shoreline as the Overview: water for used space, sand for free.
                 ZStack(alignment: .leading) {
-                    Capsule().fill(.quaternary)
-                    Capsule().fill(Tide.gradient)
-                        .frame(width: geo.size.width * CGFloat(disk.used) / CGFloat(max(disk.total, 1)))
+                    Capsule().fill(Tide.sand)
+                    Capsule().fill(Tide.shallowWater)
+                        .frame(width: geo.size.width * CGFloat(disk.total - disk.free) / CGFloat(max(disk.total, 1)))
                 }
             }
             .frame(height: 6)
