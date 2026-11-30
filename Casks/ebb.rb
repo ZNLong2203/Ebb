@@ -1,6 +1,6 @@
 cask "ebb" do
-  version "0.3.1"
-  sha256 "495167d903d9bc489f2d95a4be5303549ff97c5429e432399c0a98818b720dfe"
+  version "0.3.2"
+  sha256 "1369319302943eeb6c8fa87e3cbce4ecc487f776ce1c4e3dcd1eca981808cf98"
 
   url "https://github.com/ZNLong2203/Ebb/releases/download/v#{version}/Ebb-#{version}.zip"
   name "Ebb"
