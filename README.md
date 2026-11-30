@@ -27,7 +27,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/overview.png" alt="Ebb overview: a donut of reclaimable space, the disk bar projecting free space after cleaning, and quick wins">
+  <img src="docs/screenshots/overview.png" alt="Ebb overview: the disk drawn as a shoreline, with used space as deep water, safely cleanable caches as shallow water and free space as sand">
 </p>
 
 ## Why Ebb
@@ -57,7 +57,7 @@ Ebb groups everything it finds. Each item has a clear label, its size, and a one
 | Docker | Every image, container, volume and the build cache, in their own view (see below) |
 | App caches, logs & backups | Per-app caches, logs and crash reports, old iPhone backups, the Trash |
 
-<p align="center"><img src="docs/screenshots/junk.png" alt="Developer Junk: group cards with tool icons, size bars and safe / review labels"></p>
+<p align="center"><img src="docs/screenshots/junk.png" alt="Developer Junk: groups of caches with size bars and safe / review labels"></p>
 
 ### 🐳 Docker, image by image
 Docker Desktop keeps everything inside one big disk image, so macOS can't tell you what's in it. Ebb can. It lists every image, container, volume and the build cache with its size, marks what's unused, and removes only what you pick. It runs `docker rm`, `docker rmi`, `docker volume rm` and `docker builder prune` for you.
@@ -96,17 +96,18 @@ A treemap of the scanned folder, in which bigger blocks take more space. Click a
 ### 📦 Large Files
 Every file over 100 MB, with Quick Look thumbnails and an "untouched for" badge. You can filter by size and by age. Files inside `~/Library`, which is app data, are locked so you can't delete something an app depends on.
 
-<p align="center"><img src="docs/screenshots/large-files.png" alt="Large files list with thumbnails, age badges and size filters"></p>
+<p align="center"><img src="docs/screenshots/large-files.png" alt="Large files list with file icons, age badges and size filters"></p>
 
 ### 🌊 Thoughtful details
 - The disk bar shows how much space you'll have **after** cleaning, before you click anything.
-- **Quick wins** let you clear the biggest safe items in one click.
+- **The shoreline** shows your disk as water and sand: cleaning makes the tide go out, emptying the Trash dries the sand.
+- **Biggest safe items** can each be cleared in one click.
 - A short explainer covers what "System Data" really is: local Time Machine snapshots and purgeable space.
 - A live progress view while cleaning (the water drains as items are cleared), then a summary that keeps the one remaining step in front of you, which is emptying the Trash.
 
 <p align="center">
   <img src="docs/screenshots/welcome.png" width="49%" alt="Welcome screen with waves washing onto sand and two onboarding steps">
-  <img src="docs/screenshots/celebration.png" width="49%" alt="Cleanup summary with bubbles: 38.2 GB cleared">
+  <img src="docs/screenshots/celebration.png" width="49%" alt="Cleanup summary with bubbles: 14.8 GB cleared">
 </p>
 
 ## How Ebb decides what is safe

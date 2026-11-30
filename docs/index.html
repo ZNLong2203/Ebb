@@ -70,25 +70,25 @@
 
 <style>
 :root {
-  --abyss: #08214f; --deep: #0d3d85; --ocean: #1266c2; --lagoon: #1fb3c8; --foam: #70e0d8;
-  --sand: #f2c987; --coral: #f2785c; --kelp: #40b37f;
+  --abyss: #0b1b33; --deep: #142f52; --ocean: #1f6fd1; --lagoon: #3d7fd0; --foam: #9cc3ee;
+  --sand: #e3c995; --sand-ink: #3b2f17; --coral: #e0614a; --kelp: #3e9c6e;
   --bg: #f6f9fc; --card: #ffffff; --text: #0f1b2d; --muted: #5a6b80; --line: #e3e9f1;
   --shadow: 0 10px 30px rgba(15, 40, 80, .10);
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #0a1220; --card: #111c2e; --text: #e8eef6; --muted: #9aa9bd; --line: #1f2c40; --shadow: 0 10px 30px rgba(0,0,0,.35); }
+  :root { --bg: #0d1520; --card: #121c27; --text: #e7edf3; --muted: #9aa9bd; --line: #1f2c3b; --shadow: 0 10px 30px rgba(0,0,0,.35); }
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body { margin: 0; font: 17px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; color: var(--text); background: var(--bg); }
-h1, h2, h3 { font-family: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, sans-serif; line-height: 1.15; margin: 0 0 .5em; }
+h1, h2, h3 { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif; line-height: 1.15; margin: 0 0 .5em; }
 a { color: var(--ocean); }
 img { max-width: 100%; height: auto; display: block; }
 .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
 
 /* Hero: open sea with waves rolling onto sand */
 .hero { position: relative; overflow: hidden; color: #fff; text-align: center;
-  background: linear-gradient(180deg, var(--abyss), var(--deep) 55%, var(--ocean)); padding: 72px 0 0; }
+  background: linear-gradient(180deg, var(--abyss), var(--deep) 60%, #1d4f8c); padding: 72px 0 0; }
 .hero nav { display: flex; justify-content: space-between; align-items: center; max-width: 1120px; margin: -48px auto 40px; padding: 0 24px; }
 .hero nav a { color: #fff; text-decoration: none; opacity: .85; font-weight: 500; margin-left: 22px; }
 .hero nav a:hover { opacity: 1; }
@@ -98,9 +98,10 @@ img { max-width: 100%; height: auto; display: block; }
 .hero h1 { font-size: clamp(36px, 5.5vw, 62px); letter-spacing: -.02em; }
 .hero p.lead { font-size: clamp(18px, 2.1vw, 22px); max-width: 760px; margin: 0 auto 30px; opacity: .88; }
 .cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-bottom: 18px; }
-.btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 26px; border-radius: 999px; font-weight: 700; text-decoration: none; font-size: 17px; transition: transform .15s ease, box-shadow .15s ease; }
-.btn.primary { color: #fff; background: linear-gradient(90deg, var(--ocean), var(--lagoon)); box-shadow: 0 8px 26px rgba(31,179,200,.45); }
-.btn.primary:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(31,179,200,.6); }
+.btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 26px; border-radius: 12px; font-weight: 700; text-decoration: none; font-size: 17px; transition: transform .15s ease, box-shadow .15s ease; }
+/* Sand on the sea, as in the app. */
+.btn.primary { color: var(--sand-ink); background: var(--sand); }
+.btn.primary:hover { background: #ecd6a8; }
 .btn.ghost { color: #fff; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25); }
 .brew { display: inline-flex; align-items: center; gap: 10px; background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.15); border-radius: 12px; padding: 10px 14px; font: 14px/1.4 ui-monospace, "SF Mono", Menlo, monospace; text-align: left; }
 .brew button { background: rgba(255,255,255,.15); color: #fff; border: 0; border-radius: 8px; padding: 6px 10px; cursor: pointer; font: inherit; }
@@ -117,18 +118,17 @@ img { max-width: 100%; height: auto; display: block; }
 
 section { padding: 84px 0; }
 section.alt { background: var(--card); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.eyebrow { color: var(--lagoon); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 13px; }
+.eyebrow { color: var(--ocean); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 13px; }
 h2 { font-size: clamp(28px, 3.4vw, 42px); letter-spacing: -.01em; }
 .sub { color: var(--muted); font-size: 19px; max-width: 760px; }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; margin-top: 36px; }
 .stat { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 22px; box-shadow: var(--shadow); }
-.stat b { display: block; font: 700 38px/1.1 ui-rounded, -apple-system, sans-serif; background: linear-gradient(90deg, var(--ocean), var(--lagoon)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.stat b { display: block; font: 700 38px/1.1 -apple-system, BlinkMacSystemFont, sans-serif; color: var(--ocean); }
 .stat span { color: var(--muted); font-size: 15px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; margin-top: 36px; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 26px; box-shadow: var(--shadow); }
 .card h3 { font-size: 21px; display: flex; align-items: center; gap: 10px; }
 .card p { color: var(--muted); margin: 0; }
-.tile { width: 38px; height: 38px; border-radius: 11px; display: inline-grid; place-items: center; color: #fff; font-size: 19px; flex: none; }
 .split { display: grid; grid-template-columns: 1fr 1.25fr; gap: 48px; align-items: center; }
 .split.flip { grid-template-columns: 1.25fr 1fr; }
 .split img, .screens img { border-radius: 14px; }
@@ -145,11 +145,11 @@ code, pre { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .
 pre { background: #0b1a33; color: #d7e7ff; padding: 16px 18px; border-radius: 12px; overflow-x: auto; }
 .steps { counter-reset: step; display: grid; gap: 18px; margin-top: 30px; }
 .step { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 22px 22px 22px 74px; position: relative; box-shadow: var(--shadow); }
-.step::before { counter-increment: step; content: counter(step); position: absolute; left: 22px; top: 22px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 800; background: linear-gradient(135deg, var(--ocean), var(--lagoon)); }
+.step::before { counter-increment: step; content: counter(step); position: absolute; left: 22px; top: 22px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 800; background: var(--ocean); }
 details { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 22px; margin: 12px 0; }
 summary { cursor: pointer; font-weight: 650; font-size: 18px; }
 details p { color: var(--muted); margin: 12px 0 0; }
-.final { text-align: center; color: #fff; background: linear-gradient(180deg, var(--ocean), var(--deep)); }
+.final { text-align: center; color: #fff; background: var(--deep); }
 .final .sub { color: rgba(255,255,255,.85); margin: 0 auto 28px; }
 footer { padding: 34px 0 50px; color: var(--muted); font-size: 15px; text-align: center; }
 footer a { color: var(--muted); }
@@ -182,11 +182,11 @@ footer a { color: var(--muted); }
       <button type="button" onclick="copyBrew(this)">Copy</button>
     </div>
     <div class="chips"><span>100% free</span><span>MIT open source</span><span>macOS 14+</span><span>Apple Silicon</span><span>No account, no tracking</span></div>
-    <img class="shot" src="screenshots/overview.png" alt="Ebb overview screen showing 35 GB of safely removable caches, a donut chart of junk groups and a disk bar projecting free space after cleaning" width="1000" height="687">
+    <img class="shot" src="screenshots/overview.png" alt="Ebb overview: the disk drawn as a shoreline, with used space as deep water, safely cleanable caches as shallow water and free space as sand" width="1000" height="692">
   </div>
   <div class="waves" aria-hidden="true">
-    <svg class="w1" viewBox="0 0 2400 120" preserveAspectRatio="none"><path fill="#1fb3c8" d="M0 60 Q150 20 300 60 T600 60 T900 60 T1200 60 T1500 60 T1800 60 T2100 60 T2400 60 V120 H0Z"/></svg>
-    <svg class="w2" viewBox="0 0 2400 120" preserveAspectRatio="none"><path fill="#70e0d8" d="M0 80 Q200 50 400 80 T800 80 T1200 80 T1600 80 T2000 80 T2400 80 V120 H0Z"/></svg>
+    <svg class="w1" viewBox="0 0 2400 120" preserveAspectRatio="none"><path fill="#3d7fd0" d="M0 60 Q150 20 300 60 T600 60 T900 60 T1200 60 T1500 60 T1800 60 T2100 60 T2400 60 V120 H0Z"/></svg>
+    <svg class="w2" viewBox="0 0 2400 120" preserveAspectRatio="none"><path fill="#9cc3ee" d="M0 80 Q200 50 400 80 T800 80 T1200 80 T1600 80 T2000 80 T2400 80 V120 H0Z"/></svg>
     <svg class="w3" viewBox="0 0 2400 120" preserveAspectRatio="none"><path fill="var(--bg)" d="M0 98 Q300 82 600 98 T1200 98 T1800 98 T2400 98 V120 H0Z"/></svg>
   </div>
 </header>
@@ -211,15 +211,15 @@ footer a { color: var(--muted); }
       <p class="eyebrow">Features</p>
       <h2>Everything taking space, explained in plain English</h2>
       <div class="grid">
-        <div class="card"><h3><span class="tile" style="background:#c63a3a">📦</span>Package manager caches</h3><p>npm, Yarn, pnpm, Bun, pip, uv, conda, Homebrew, Gradle, Cargo, CocoaPods, Go modules and Hugging Face models.</p></div>
-        <div class="card"><h3><span class="tile" style="background:var(--kelp)">🗂️</span>Old project build folders</h3><p><code>node_modules</code>, <code>.next</code>, Python virtualenvs, Rust <code>target</code>, SwiftPM <code>.build</code> and <code>Pods</code>, found through each project's manifest file.</p></div>
-        <div class="card"><h3><span class="tile" style="background:var(--ocean)">🐳</span>Docker, image by image</h3><p>Images, stopped containers, volumes and build cache, with what's unused and what's still needed.</p></div>
-        <div class="card"><h3><span class="tile" style="background:#8c7cf0">🔨</span>Xcode &amp; simulators</h3><p>DerivedData, simulator caches, device support files, archives and unavailable simulators.</p></div>
-        <div class="card"><h3><span class="tile" style="background:var(--coral)">⌨️</span>Code editor caches</h3><p>Cursor, VS Code, Windsurf and JetBrains caches. Your settings and extensions are never touched.</p></div>
-        <div class="card"><h3><span class="tile" style="background:#c9a15c">🗺️</span>Disk Map &amp; Large Files</h3><p>A treemap of your disk, plus every file over 100 MB with thumbnails and an "untouched for" badge.</p></div>
-        <div class="card"><h3><span class="tile" style="background:#8c7cf0">🧩</span>Complete app uninstaller</h3><p>Removes apps with their caches, preferences and launch agents, flags apps you haven't opened in 90 days, and finds leftovers from apps you already deleted.</p></div>
-        <div class="card"><h3><span class="tile" style="background:#40b37f">🪞</span>Clone-aware duplicates</h3><p>Finds identical files with SHA-256 and checks how much each copy really owns on APFS, so it never promises space you won't get back.</p></div>
-        <div class="card"><h3><span class="tile" style="background:#64748b">⚙️</span>Startup &amp; maintenance</h3><p>Lists background items and flags broken ones. One-click fixes thin Time Machine snapshots, flush DNS and rebuild Spotlight.</p></div>
+        <div class="card"><h3>Package manager caches</h3><p>npm, Yarn, pnpm, Bun, pip, uv, conda, Homebrew, Gradle, Cargo, CocoaPods, Go modules and Hugging Face models.</p></div>
+        <div class="card"><h3>Old project build folders</h3><p><code>node_modules</code>, <code>.next</code>, Python virtualenvs, Rust <code>target</code>, SwiftPM <code>.build</code> and <code>Pods</code>, found through each project's manifest file.</p></div>
+        <div class="card"><h3>Docker, image by image</h3><p>Images, stopped containers, volumes and build cache, with what's unused and what's still needed.</p></div>
+        <div class="card"><h3>Xcode &amp; simulators</h3><p>DerivedData, simulator caches, device support files, archives and unavailable simulators.</p></div>
+        <div class="card"><h3>Code editor caches</h3><p>Cursor, VS Code, Windsurf and JetBrains caches. Your settings and extensions are never touched.</p></div>
+        <div class="card"><h3>Disk Map &amp; Large Files</h3><p>A treemap of your disk, plus every file over 100 MB with thumbnails and an "untouched for" badge.</p></div>
+        <div class="card"><h3>Complete app uninstaller</h3><p>Removes apps with their caches, preferences and launch agents, flags apps you haven't opened in 90 days, and finds leftovers from apps you already deleted.</p></div>
+        <div class="card"><h3>Clone-aware duplicates</h3><p>Finds identical files with SHA-256 and checks how much each copy really owns on APFS, so it never promises space you won't get back.</p></div>
+        <div class="card"><h3>Startup &amp; maintenance</h3><p>Lists background items and flags broken ones. One-click fixes thin Time Machine snapshots, flush DNS and rebuild Spotlight.</p></div>
       </div>
     </div>
   </section>
@@ -236,13 +236,13 @@ footer a { color: var(--muted); }
           <li>Undo puts everything back from the Trash</li>
         </ul>
       </div>
-      <img src="screenshots/junk.png" alt="Developer Junk list grouping npm, conda, uv and pip caches with safety labels and size bars" width="1000" height="687" loading="lazy">
+      <img src="screenshots/junk.png" alt="Developer Junk list grouping conda, uv, Homebrew and Hugging Face caches with safety labels and size bars" width="1000" height="692" loading="lazy">
     </div>
   </section>
 
   <section class="alt" id="docker">
     <div class="wrap split flip">
-      <img src="screenshots/docker.png" alt="Docker view listing images, containers, volumes and build cache with sizes and which ones are unused" width="1000" height="687" loading="lazy">
+      <img src="screenshots/docker.png" alt="Docker view listing images, containers, volumes and build cache with sizes and which ones are unused" width="1000" height="692" loading="lazy">
       <div>
         <p class="eyebrow">Docker disk usage on Mac</p>
         <h2>See why Docker is eating your disk, and fix it</h2>
@@ -264,7 +264,7 @@ footer a { color: var(--muted); }
         <h2>Find what's filling your Mac at a glance</h2>
         <p class="sub">Bigger blocks take more space. Click a folder to dive in, or right-click to show it in Finder or move it to the Trash. Large Files lists everything over 100 MB, filtered by size and by how long it's sat untouched.</p>
       </div>
-      <img src="screenshots/disk-map.png" alt="Treemap disk map of project folders, with node_modules and virtualenv blocks standing out" width="1000" height="687" loading="lazy">
+      <img src="screenshots/disk-map.png" alt="Treemap disk map of project folders, with node_modules and virtualenv blocks standing out" width="1000" height="692" loading="lazy">
     </div>
   </section>
 
