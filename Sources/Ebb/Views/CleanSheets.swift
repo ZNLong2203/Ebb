@@ -201,8 +201,16 @@ private struct CelebrationView: View {
 
                 HStack(spacing: 10) {
                     if report.movedToTrash > 0 && !emptied {
-                        Button { Task { await empty() } } label: { Label("Empty Trash Now", systemImage: "trash") }
-                            .buttonStyle(TideButtonStyle())
+                        let emptying = model.cleaner.isEmptyingTrash
+                        Button { Task { await empty() } } label: {
+                            if emptying {
+                                HStack(spacing: 6) { ProgressView().controlSize(.small); Text("Emptying…") }
+                            } else {
+                                Label("Empty Trash Now", systemImage: "trash")
+                            }
+                        }
+                        .buttonStyle(TideButtonStyle())
+                        .disabled(emptying)
                     }
                     Button("Done") { model.dismissCleanFlow() }
                         .buttonStyle(GlassButtonStyle(onDark: true))
@@ -262,6 +270,7 @@ private struct CelebrationView: View {
     }
 
     private func empty() async {
+        emptyError = nil
         emptyError = await model.emptyTrash()
         if emptyError == nil {
             emptied = true

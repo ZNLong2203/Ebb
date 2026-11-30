@@ -189,11 +189,19 @@ struct TrashBar: View {
                         Text("Empty it to get the space").font(.caption).foregroundStyle(.secondary)
                     }
                 }
-                HStack(spacing: 6) {
-                    Button("Undo All") { message = failureText(model.undoAll()) }
-                        .buttonStyle(GlassButtonStyle())
-                    Button("Empty Trash") { confirmEmpty = true }
-                        .buttonStyle(TideButtonStyle(compact: true))
+                if model.cleaner.isEmptyingTrash {
+                    HStack(spacing: 6) {
+                        ProgressView().controlSize(.small)
+                        Text("Emptying the Trash…").font(.caption).foregroundStyle(.secondary)
+                    }
+                } else {
+                    HStack(spacing: 6) {
+                        Button("Undo All") { message = failureText(model.undoAll()) }
+                            .buttonStyle(GlassButtonStyle())
+                        Button("Empty Trash") { confirmEmpty = true }
+                            .buttonStyle(TideButtonStyle(compact: true))
+                    }
+                    .disabled(model.cleaner.isWorking)
                 }
                 if let message {
                     Text(message).font(.caption).foregroundStyle(.red)
@@ -206,6 +214,7 @@ struct TrashBar: View {
             .transition(.move(edge: .bottom).combined(with: .opacity))
             .confirmationDialog("Empty the Trash?", isPresented: $confirmEmpty) {
                 Button("Empty Trash", role: .destructive) {
+                    message = nil
                     Task { message = await model.emptyTrash() }
                 }
             } message: {

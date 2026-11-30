@@ -32,6 +32,8 @@ final class AppModel {
 
     @ObservationIgnored private var activeProgress: ScanProgress?
     @ObservationIgnored private var pollTimer: Timer?
+    /// Something changed on disk while a scan was already running; scan again when it ends.
+    @ObservationIgnored private var rescanRequested = false
 
     var isScanning: Bool { phase == .scanning }
     var allItems: [JunkItem] { groups.flatMap(\.items) }
@@ -44,7 +46,11 @@ final class AppModel {
     // MARK: - Scanning
 
     func scan(root: String? = nil) {
-        guard !isScanning else { return }
+        guard !isScanning else {
+            // A cleanup during a scan would otherwise leave removed files listed.
+            if root == nil { rescanRequested = true }
+            return
+        }
         if let root { scanRoot = root }
         let keepSelection = result != nil
         phase = .scanning
@@ -77,6 +83,7 @@ final class AppModel {
             disk = DiskInfo.current()
             disk.localSnapshots = await DiskInfo.countLocalSnapshots()
             guard let (result, groups) = output else {
+                rescanRequested = false
                 phase = self.result == nil ? .welcome : .ready
                 return
             }
@@ -92,6 +99,10 @@ final class AppModel {
             // Apps and background items don't depend on the scanned folder, but refresh them alongside.
             apps.load(protected: result.protected)
             system.load()
+            if rescanRequested {
+                rescanRequested = false
+                scan()
+            }
         }
     }
 
@@ -123,7 +134,8 @@ final class AppModel {
     // MARK: - Cleaning
 
     /// Bytes free after cleaning the current selection and emptying the Trash.
-    var projectedFree: Int64 { disk.free + selectedBytes + cleaner.trashedBytes }
+    /// The Trash row already includes what Ebb trashed, so it isn't counted twice.
+    var projectedFree: Int64 { disk.free + selectedBytes + (selection.contains("trash") ? 0 : cleaner.trashedBytes) }
 
     func requestClean(_ items: [JunkItem]) {
         guard !items.isEmpty else { return }
@@ -181,7 +193,10 @@ final class AppModel {
     }
 
     func undoAll() -> [String] {
+        let restoresScannedFiles = cleaner.history.contains { $0.original.path.hasPrefix(scanRoot) }
         let failures = cleaner.restoreAll()
+        // Restored copies were dropped from the duplicate groups when they were cleaned.
+        if restoresScannedFiles { duplicates.reset() }
         scan()
         return failures
     }
@@ -189,6 +204,13 @@ final class AppModel {
     func emptyTrash() async -> String? {
         let error = await cleaner.emptyTrash()
         disk = DiskInfo.current()
+        if error == nil {
+            // The Trash row from the last scan is gone now; don't offer to empty it again.
+            selection.remove("trash")
+            groups = groups.map { group in
+                JunkGroup(id: group.id, title: group.title, symbol: group.symbol, items: group.items.filter { $0.id != "trash" })
+            }.filter { !$0.items.isEmpty }
+        }
         return error
     }
 

@@ -39,15 +39,18 @@ final class Cleaner {
     }
 
     private(set) var history: [TrashedItem] = []
-    private(set) var isWorking = false
+    private(set) var isCleaning = false
+    /// Finder can take minutes on a big Trash; the UI shows this instead of looking frozen.
+    private(set) var isEmptyingTrash = false
+    var isWorking: Bool { isCleaning || isEmptyingTrash }
     private(set) var progress = Progress()
 
     /// Bytes sitting in the Trash because of Ebb; they only become free space once the Trash is emptied.
     var trashedBytes: Int64 { history.reduce(0) { $0 + $1.size } }
 
     func clean(_ items: [JunkItem]) async -> Report {
-        isWorking = true
-        defer { isWorking = false }
+        isCleaning = true
+        defer { isCleaning = false }
         var report = Report()
         progress = Progress(total: items.count, bytesTotal: items.reduce(0) { $0 + $1.size })
         for item in items {
@@ -122,20 +125,58 @@ final class Cleaner {
 
     /// Asks Finder to empty the Trash (out of process, so the UI stays responsive). Returns an error message on failure.
     func emptyTrash() async -> String? {
-        let (status, output) = await Self.run("osascript -e 'tell application \"Finder\" to empty trash'")
-        guard status == 0 else {
-            return "Couldn't empty the Trash: \(output.trimmingCharacters(in: .whitespacesAndNewlines))"
+        guard !isEmptyingTrash else { return "The Trash is already being emptied." }
+        isEmptyingTrash = true
+        defer { isEmptyingTrash = false }
+        // Apple events give up after 2 minutes by default, while Finder keeps deleting. A big Trash
+        // then reported an error even though it ended up empty, so wait as long as Finder needs.
+        let (status, output) = await Self.exec("/usr/bin/osascript", [
+            "-e", "with timeout of 86400 seconds",
+            "-e", "tell application \"Finder\" to empty trash",
+            "-e", "end timeout",
+        ])
+        let succeeded = status == 0 || Self.trashLooksEmpty(history)
+        // Whatever Finder managed to delete is no longer in the Trash, even if it stopped part way.
+        history.removeAll { !Self.stillExists($0.trashed.path) }
+        if succeeded {
+            history.removeAll()
+            return nil
         }
-        history.removeAll()
-        return nil
+        let message = output.trimmingCharacters(in: .whitespacesAndNewlines)
+        if message.contains("-1743") {
+            return "Ebb isn't allowed to control Finder. Allow it in System Settings › Privacy & Security › Automation, then try again."
+        }
+        if message.contains("-128") { return "Emptying the Trash was cancelled." }
+        return "Couldn't empty the Trash: \(message)"
+    }
+
+    /// Checks the result directly when Finder reports a failure, since the deletion may still have happened.
+    nonisolated private static func trashLooksEmpty(_ items: [TrashedItem]) -> Bool {
+        let trash = NSHomeDirectory() + "/.Trash"
+        // Listing ~/.Trash needs Full Disk Access; without it, Ebb's own items are the evidence.
+        if let names = try? FileManager.default.contentsOfDirectory(atPath: trash) {
+            return names.allSatisfy { $0 == ".DS_Store" || $0 == ".localized" }
+        }
+        return !items.isEmpty && items.allSatisfy { !stillExists($0.trashed.path) }
+    }
+
+    /// False only when the path is really gone, not when macOS just won't let Ebb look.
+    nonisolated private static func stillExists(_ path: String) -> Bool {
+        var info = stat()
+        return lstat(path, &info) == 0 || errno != ENOENT
     }
 
     /// Runs a command through the user's login shell so Homebrew, conda and Docker are on PATH.
     nonisolated static func run(_ command: String) async -> (Int32, String) {
+        await exec("/bin/zsh", ["-lc", command])
+    }
+
+    /// Runs a program directly and returns its exit status and combined output.
+    nonisolated static func exec(_ executable: String, _ arguments: [String]) async -> (Int32, String) {
         await Task.detached {
             let process = Process()
-            process.executableURL = URL(fileURLWithPath: "/bin/zsh")
-            process.arguments = ["-lc", command]
+            process.executableURL = URL(fileURLWithPath: executable)
+            process.arguments = arguments
             let pipe = Pipe()
             process.standardOutput = pipe
             process.standardError = pipe

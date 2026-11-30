@@ -169,6 +169,13 @@ final class DuplicatesModel {
                  revealPath: file.path)
     }
 
+    /// Files came back from the Trash, so the old result no longer matches the disk; search again.
+    func reset() {
+        guard case .ready = state else { return }
+        state = .idle
+        selection = []
+    }
+
     /// After a cleanup the removed files are gone; drop them from the groups.
     func forget(_ paths: Set<String>) {
         guard case .ready(let groups) = state else { return }
