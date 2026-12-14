@@ -29,6 +29,7 @@ final class AppModel {
     let system = SystemModel()
     let dockerInstalled = DockerModel.isInstalled
     let cleaner = Cleaner()
+    let updater = UpdateChecker()
 
     @ObservationIgnored private var activeProgress: ScanProgress?
     @ObservationIgnored private var pollTimer: Timer?
@@ -273,6 +274,10 @@ final class AppModel {
             section = .docker
         case "undo-all":
             _ = undoAll()
+        case "update-demo":
+            updater.loadDemoUpdate(ready: false)
+        case "update-ready-demo":
+            updater.loadDemoUpdate(ready: true)
         case "layout":
             // Writes the window's AppKit view tree with frames to the file named by the argument.
             // A split view taller than the window means some view's minimum height is too large.

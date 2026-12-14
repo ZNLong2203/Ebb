@@ -16,6 +16,9 @@ struct ContentView: View {
         }
         .frame(minWidth: 960, minHeight: 640)
         .animation(.easeInOut(duration: 0.35), value: model.phase)
+        .sheet(isPresented: Binding(get: { model.updater.showUpdateSheet }, set: { model.updater.showUpdateSheet = $0 })) {
+            UpdateSheet(updater: model.updater)
+        }
     }
 }
 
@@ -42,7 +45,7 @@ struct WelcomeView: View {
                 }
                 .foregroundStyle(.white)
                 steps
-                Text("Nothing leaves your Mac. Cleaned items go to the Trash first, so you can always put them back.")
+                Text("Your files never leave your Mac. Cleaned items go to the Trash first, so you can always put them back.")
                     .font(.footnote)
                     .foregroundStyle(.white.opacity(0.65))
                     .multilineTextAlignment(.center)
@@ -51,6 +54,16 @@ struct WelcomeView: View {
             .padding(.horizontal, 40)
             .padding(.bottom, 150)
             .frame(maxHeight: .infinity)
+            HStack(spacing: 8) {
+                WelcomeUpdatePill(updater: model.updater)
+                SettingsLink {
+                    Image(systemName: "gearshape")
+                }
+                .buttonStyle(GlassButtonStyle(onDark: true))
+                .help("Settings (⌘,)")
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
         }
         .environment(\.colorScheme, .dark)
         // Notice the moment the user flips the switch in System Settings.
@@ -223,10 +236,12 @@ private struct MainView: View {
             .safeAreaInset(edge: .top) { brand }
             .safeAreaInset(edge: .bottom) {
                 VStack(spacing: 4) {
+                    UpdateSidebarCard(updater: model.updater)
                     TrashBar(model: model)
                     DiskMiniGauge(disk: model.disk)
                 }
                 .animation(.spring(response: 0.4), value: model.cleaner.trashedBytes)
+                .animation(.spring(response: 0.4), value: model.updater.state)
             }
             .navigationSplitViewColumnWidth(min: 250, ideal: 260)
         } detail: {
@@ -262,6 +277,10 @@ private struct MainView: View {
                     Button { model.scan() } label: { Label("Rescan", systemImage: "arrow.clockwise") }
                         .help("Rescan \(model.scanRootDisplay)")
                 }
+                SettingsLink {
+                    Label("Settings", systemImage: "gearshape")
+                }
+                .help("Settings (⌘,)")
             }
         }
         .navigationTitle("")

@@ -176,7 +176,7 @@ Apple only skips that warning for apps notarized under the paid Apple Developer 
 App Store apps are sandboxed and can't scan your whole disk, which is the whole point of Ebb.
 
 **Does it collect any data?**
-No. Ebb makes no network requests and has no analytics. Nothing leaves your Mac.
+No. Ebb has no analytics or telemetry, and your files never leave your Mac. It only checks GitHub Releases for new version numbers when update checks are enabled (configurable or off in **Settings**).
 
 **Does Ebb "free up RAM" or remove app languages?**
 No. macOS manages memory better than a purge button can. Removing languages or architectures from apps changes signed app bundles and can stop them from opening.
